@@ -1,37 +1,102 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="PureRef Advanced — offline-first reference board with sturdy notes, 20-point connector lines, discrete size snapping, themed UIs, task tracker, time log, and reminders.">
 <title>PureRef Advanced</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Bebas+Neue&family=Montserrat:wght@500;800&family=Fredoka:wght@400;600&family=Baloo+2:wght@500;800&display=swap">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffb454' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='24' height='24' rx='6' fill='%2317191e' stroke='none'/%3E%3Crect x='4.5' y='4.5' width='6' height='6' rx='1.2'/%3E%3Crect x='13.5' y='4.5' width='6' height='6' rx='1.2'/%3E%3Crect x='4.5' y='13.5' width='6' height='6' rx='1.2'/%3E%3Crect x='13.5' y='13.5' width='6' height='6' rx='1.2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Bebas+Neue&family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Montserrat:wght@500;600;700;800&family=Nunito:wght@500;600;700&family=Oswald:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<nav id="help" aria-label="Shortcuts"></nav>
-<div id="menu" hidden></div>
-<span id="status" role="status"></span>
+<nav id="help" aria-label="Shortcuts and actions"></nav>
+<button id="helpToggle" class="ghost-pill" type="button" hidden title="Show shortcuts (H)">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>
+  <span>Keys</span>
+  <kbd>H</kbd>
+</button>
 
-<main id="board">
-  <div id="world"><svg id="lines"></svg></div>
-  <p id="empty">Press N for a note, or drop images here.</p>
+<div id="menu" role="menu" hidden></div>
+<div id="sizeHud" aria-hidden="true" hidden></div>
+<div id="zoomHud" aria-hidden="true">100%</div>
+<span id="status" role="status" aria-live="polite"></span>
+
+<main id="board" aria-label="Reference board canvas">
+  <div id="gridLayer" aria-hidden="true"></div>
+  <div id="world">
+    <svg id="lines" aria-hidden="true"></svg>
+  </div>
+  <section id="empty" aria-label="Empty board">
+    <div id="emptyBadge" aria-hidden="true"></div>
+    <h1 class="empty-title">PureRef Advanced</h1>
+    <p class="empty-sub">Drop or paste reference images, or press <kbd>N</kbd> to place a note.</p>
+    <div class="empty-actions">
+      <button id="emptyNote" class="empty-btn primary" type="button">New note <kbd>N</kbd></button>
+      <button id="emptyImg" class="empty-btn" type="button">Add images <kbd>I</kbd></button>
+    </div>
+  </section>
 </main>
-<aside id="panel" hidden>
-  <h2>Progress</h2>
-  <progress id="prog" max="100" value="0"></progress> <span id="pct"></span>
-  <div class="row"><input id="taskName" placeholder="New task"><button id="addTask">Add</button></div>
-  <ul id="tasks"></ul>
-  <h2>Time log</h2>
-  <div class="row"><select id="logTask"></select><select id="logCat"></select></div>
-  <div class="row"><select id="logMin"></select><input type="date" id="logDate"><button id="addLog">Add</button></div>
-  <p id="totals"></p>
-  <ul id="logs"></ul>
-  <button id="csv">Export CSV</button>
-  <h2>Reminders</h2>
-  <div class="row"><input id="remText" placeholder="Remind me to"></div>
-  <div class="row"><input type="datetime-local" id="remAt"><select id="remRep"><option>once</option><option>daily</option><option>weekly</option></select><button id="addRem">Add</button></div>
-  <ul id="rems"></ul>
+
+<aside id="panel" aria-label="Task tracker, time log, and reminders" hidden>
+  <header class="panel-head">
+    <h2>Studio Tracker</h2>
+    <button id="closePanel" class="icon-btn" type="button" title="Close tracker (P)" aria-label="Close tracker">×</button>
+  </header>
+
+  <section class="panel-sec">
+    <div class="sec-head">
+      <h3>Progress</h3>
+      <span id="pct" class="badge"></span>
+    </div>
+    <progress id="prog" max="100" value="0"></progress>
+    <div class="row">
+      <input id="taskName" placeholder="New task">
+      <button id="addTask" class="btn-accent" type="button">Add</button>
+    </div>
+    <ul id="tasks"></ul>
+  </section>
+
+  <section class="panel-sec">
+    <div class="sec-head">
+      <h3>Time log</h3>
+      <button id="csv" class="btn-subtle" type="button">Export CSV</button>
+    </div>
+    <div class="row">
+      <select id="logTask" aria-label="Task"></select>
+      <select id="logCat" aria-label="Category"></select>
+    </div>
+    <div class="row">
+      <select id="logMin" aria-label="Duration"></select>
+      <input type="date" id="logDate" aria-label="Date">
+      <button id="addLog" class="btn-accent" type="button">Add</button>
+    </div>
+    <p id="totals" class="meta-line"></p>
+    <ul id="logs"></ul>
+  </section>
+
+  <section class="panel-sec">
+    <div class="sec-head">
+      <h3>Reminders</h3>
+    </div>
+    <div class="row">
+      <input id="remText" placeholder="Remind me to...">
+    </div>
+    <div class="row">
+      <input type="datetime-local" id="remAt" aria-label="Reminder time">
+      <select id="remRep" aria-label="Repeat">
+        <option>once</option>
+        <option>daily</option>
+        <option>weekly</option>
+      </select>
+      <button id="addRem" class="btn-accent" type="button">Add</button>
+    </div>
+    <ul id="rems"></ul>
+  </section>
 </aside>
+
 <input type="file" id="imgFile" accept="image/*" multiple hidden>
 <input type="file" id="jsonFile" accept=".json" hidden>
 <script type="module" src="app.js"></script>

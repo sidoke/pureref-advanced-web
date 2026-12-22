@@ -60,6 +60,7 @@ export function initTracker(...deps) {
     if (!name) return;
     get().tasks.push({ name, status: 'To do' }); $('taskName').value = ''; changed();
   };
+  $('taskName').addEventListener('keydown', e => { if (e.key === 'Enter') $('addTask').click(); });
   $('addLog').onclick = () => {
     if (!$('logDate').value) return say('Pick a date first.');
     get().logs.push({ date: $('logDate').value, task: $('logTask').value, cat: $('logCat').value, min: +$('logMin').value }); changed();
@@ -71,6 +72,7 @@ export function initTracker(...deps) {
     if ('Notification' in window) Notification.requestPermission();
     changed();
   };
+  $('remText').addEventListener('keydown', e => { if (e.key === 'Enter') $('addRem').click(); });
   $('csv').onclick = () => {
     const cell = v => `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
     download('time-log.csv', [['date', 'task', 'category', 'minutes'], ...get().logs.map(l => [l.date, l.task, l.cat, l.min])].map(r => r.map(cell).join(',')).join('\n'));
