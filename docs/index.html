@@ -4,23 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PureRef Advanced</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Bebas+Neue&family=Montserrat:wght@500;800&family=Fredoka:wght@400;600&family=Baloo+2:wght@500;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <b>PureRef Advanced</b>
-  <button id="addNote">Add note</button>
-  <button id="addImg">Add images</button>
-  <button id="fit">Fit all</button>
-  <button id="theme">Theme</button>
-  <button id="exp">Export</button>
-  <button id="imp">Import</button>
-  <button id="toggle">Tracker</button>
-  <span id="status" role="status"></span>
-</header>
+<nav id="help" aria-label="Shortcuts"></nav>
+<div id="menu" hidden></div>
+<span id="status" role="status"></span>
+
 <main id="board">
   <div id="world"><svg id="lines"></svg></div>
-  <p id="empty">Drop images here, paste them, or add a note.</p>
+  <p id="empty">Press N for a note, or drop images here.</p>
 </main>
 <aside id="panel" hidden>
   <h2>Progress</h2>
