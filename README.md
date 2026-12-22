@@ -19,3 +19,6 @@ Drop or paste images onto the board.
 ## Data
 Stored in this browser (IndexedDB). Use Export to back up. Nothing is uploaded.
 Reminders fire only while the page is open.
+
+This is commit
+
