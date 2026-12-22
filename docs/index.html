@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PureRef Advanced</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <b>PureRef Advanced</b>
+  <button id="addNote">Add note</button>
+  <button id="addImg">Add images</button>
+  <button id="fit">Fit all</button>
+  <button id="theme">Theme</button>
+  <button id="exp">Export</button>
+  <button id="imp">Import</button>
+  <button id="toggle">Tracker</button>
+  <span id="status" role="status"></span>
+</header>
+<main id="board">
+  <div id="world"><svg id="lines"></svg></div>
+  <p id="empty">Drop images here, paste them, or add a note.</p>
+</main>
+<aside id="panel" hidden>
+  <h2>Progress</h2>
+  <progress id="prog" max="100" value="0"></progress> <span id="pct"></span>
+  <div class="row"><input id="taskName" placeholder="New task"><button id="addTask">Add</button></div>
+  <ul id="tasks"></ul>
+  <h2>Time log</h2>
+  <div class="row"><select id="logTask"></select><select id="logCat"></select></div>
+  <div class="row"><select id="logMin"></select><input type="date" id="logDate"><button id="addLog">Add</button></div>
+  <p id="totals"></p>
+  <ul id="logs"></ul>
+  <button id="csv">Export CSV</button>
+  <h2>Reminders</h2>
+  <div class="row"><input id="remText" placeholder="Remind me to"></div>
+  <div class="row"><input type="datetime-local" id="remAt"><select id="remRep"><option>once</option><option>daily</option><option>weekly</option></select><button id="addRem">Add</button></div>
+  <ul id="rems"></ul>
+</aside>
+<input type="file" id="imgFile" accept="image/*" multiple hidden>
+<input type="file" id="jsonFile" accept=".json" hidden>
+<script type="module" src="app.js"></script>
+</body>
+</html>
