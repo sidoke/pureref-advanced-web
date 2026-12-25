@@ -1,0 +1,119 @@
+rules_version = '2';
+
+// Assumed Data Model:
+//   users/{userId}/boards/{boardId} (ID: "main")
+//     - ownerId: string (required, immutable, == userId)
+//     - version: int/number (required, 1..100)
+//     - theme: string (required, <= 40)
+//     - grid: string (required, in ['lines', 'dots', 'off'])
+//     - items: list (required, <= 1000)
+//     - links: list (required, <= 2000)
+//     - panels: list (required, <= 200)
+//     - tasks: list (required, <= 1000)
+//     - logs: list (required, <= 5000)
+//     - reminders: list (required, <= 500)
+//     - assetIds: list (required, <= 500)
+//     - updatedAt: number (required, >= 0)
+//   users/{userId}/boards/{boardId}/assets/{assetId}
+//     - ownerId: string (required, immutable, == userId)
+//     - chunked: bool (required)
+//     - chunkCount: number (required, 0..30)
+//     - data: string (required, <= 800000)
+//     - updatedAt: number (required, >= 0)
+//   users/{userId}/boards/{boardId}/assets/{assetId}/chunks/{chunkId}
+//     - ownerId: string (required, immutable, == userId)
+//     - index: number (required, 0..30)
+//     - data: string (required, <= 800000)
+//
+// Access Matrix:
+//   All collections under /users/{userId}/boards/{boardId}/...
+//     - get, list, create, update, delete: strictly owner (request.auth != null && request.auth.uid == userId)
+//     - ownerId is immutable on update
+//   All other paths: default deny
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidBoard(data, userId) {
+      return hasRequiredFields(['ownerId', 'version', 'theme', 'grid', 'items', 'links', 'panels', 'tasks', 'logs', 'reminders', 'assetIds', 'updatedAt'])
+        && hasOnlyAllowedFields(['ownerId', 'version', 'theme', 'grid', 'items', 'links', 'panels', 'tasks', 'logs', 'reminders', 'assetIds', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId
+        && data.version is number && data.version >= 1 && data.version <= 100
+        && data.theme is string && data.theme.size() <= 40
+        && data.grid is string && data.grid in ['lines', 'dots', 'off']
+        && data.items is list && data.items.size() <= 1000
+        && data.links is list && data.links.size() <= 2000
+        && data.panels is list && data.panels.size() <= 200
+        && data.tasks is list && data.tasks.size() <= 1000
+        && data.logs is list && data.logs.size() <= 5000
+        && data.reminders is list && data.reminders.size() <= 500
+        && data.assetIds is list && data.assetIds.size() <= 500
+        && data.updatedAt is number && data.updatedAt >= 0;
+    }
+
+    function isValidAsset(data, userId) {
+      return hasRequiredFields(['ownerId', 'chunked', 'chunkCount', 'data', 'updatedAt'])
+        && hasOnlyAllowedFields(['ownerId', 'chunked', 'chunkCount', 'data', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId
+        && data.chunked is bool
+        && data.chunkCount is number && data.chunkCount >= 0 && data.chunkCount <= 30
+        && data.data is string && data.data.size() <= 800000
+        && data.updatedAt is number && data.updatedAt >= 0;
+    }
+
+    function isValidChunk(data, userId) {
+      return hasRequiredFields(['ownerId', 'index', 'data'])
+        && hasOnlyAllowedFields(['ownerId', 'index', 'data'])
+        && data.ownerId is string && data.ownerId == userId
+        && data.index is number && data.index >= 0 && data.index <= 30
+        && data.data is string && data.data.size() <= 800000;
+    }
+
+    match /users/{userId}/boards/{boardId} {
+      allow get, list, delete: if isOwner(userId);
+      allow create: if isOwner(userId) && boardId == 'main' && isValidBoard(request.resource.data, userId);
+      allow update: if isOwner(userId) && boardId == 'main'
+        && isValidBoard(request.resource.data, userId)
+        && areImmutableFieldsUnchanged(['ownerId']);
+
+      match /assets/{assetId} {
+        allow get, list, delete: if isOwner(userId);
+        allow create: if isOwner(userId) && boardId == 'main' && isValidAsset(request.resource.data, userId);
+        allow update: if isOwner(userId) && boardId == 'main'
+          && isValidAsset(request.resource.data, userId)
+          && areImmutableFieldsUnchanged(['ownerId']);
+
+        match /chunks/{chunkId} {
+          allow get, list, delete: if isOwner(userId);
+          allow create: if isOwner(userId) && boardId == 'main' && isValidChunk(request.resource.data, userId);
+          allow update: if isOwner(userId) && boardId == 'main'
+            && isValidChunk(request.resource.data, userId)
+            && areImmutableFieldsUnchanged(['ownerId']);
+        }
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

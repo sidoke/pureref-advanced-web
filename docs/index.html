@@ -24,18 +24,76 @@
 <div id="zoomHud" aria-hidden="true">100%</div>
 <span id="status" role="status" aria-live="polite"></span>
 
+<!-- Cloud sync & Google Sign-In pill -->
+<div id="authBar" class="auth-bar" aria-label="Account and cloud sync">
+  <span id="syncPill" class="sync-pill" data-state="local" title="Local IndexedDB storage">
+    <i class="sync-dot" aria-hidden="true"></i>
+    <span id="syncText">Local</span>
+  </span>
+  <button id="signInBtn" class="auth-btn" type="button" title="Sign in with Google to autosave to Firebase">
+    <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.83z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.27v3.11A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.28 14.3a7.2 7.2 0 0 1 0-4.6V6.59H1.27a12 12 0 0 0 0 10.82l4.01-3.11z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.59l4.01 3.11C6.23 6.86 8.88 4.75 12 4.75z"/></svg>
+    <span>Sign in</span>
+  </button>
+  <button id="userBtn" class="auth-user-btn" type="button" hidden title="Account & sync options">
+    <img id="userAvatar" class="auth-avatar" alt="" hidden>
+    <span id="userInitial" class="auth-initial" aria-hidden="true">?</span>
+  </button>
+</div>
+<div id="authMenu" class="auth-menu" role="menu" hidden>
+  <div class="auth-menu-head">
+    <strong id="authMenuName"></strong>
+    <span id="authMenuEmail"></span>
+  </div>
+  <div id="authMenuMeta" class="auth-menu-meta"></div>
+  <hr>
+  <button id="syncNowBtn" type="button">Sync now</button>
+  <button id="signOutBtn" type="button">Sign out</button>
+</div>
+<div id="authBanner" class="auth-banner" role="alert" hidden>
+  <span id="authBannerText"></span>
+  <a id="authBrowserLink" target="_blank" rel="noopener noreferrer" hidden>Open in Browser to Sign In</a>
+  <button id="authBannerClose" class="note-act" type="button" aria-label="Dismiss">×</button>
+</div>
+
+<!-- Floating toolbar: multi-select alignment & panel wrap -->
+<div id="selBar" class="float-bar" role="toolbar" aria-label="Selection alignment tools" hidden></div>
+
+<!-- Floating toolbar: selected connector line (arrow direction, note, delete) -->
+<div id="lineBar" class="float-bar" role="toolbar" aria-label="Line options" hidden></div>
+
+<!-- Floating preset picker: draw panel mode -->
+<div id="panelBar" class="float-bar" role="toolbar" aria-label="Panel category picker" hidden></div>
+
+<!-- Inline popover for notes attached to a connector line -->
+<div id="lineNotePop" class="note-pop" hidden>
+  <div class="note-pop-head">
+    <span>Line note</span>
+    <button id="lineNoteClose" class="note-act" type="button" title="Done (Esc)">×</button>
+  </div>
+  <textarea id="lineNoteInput" rows="3" placeholder="Add a note for this line..."></textarea>
+  <div class="note-pop-foot">
+    <button id="lineNoteClear" class="btn-subtle small" type="button">Clear</button>
+    <button id="lineNoteSave" class="btn-accent small" type="button">Save</button>
+  </div>
+</div>
+
 <main id="board" aria-label="Reference board canvas">
   <div id="gridLayer" aria-hidden="true"></div>
   <div id="world">
+    <div id="panelsLayer"></div>
     <svg id="lines" aria-hidden="true"></svg>
+    <div id="lineNotesLayer"></div>
+    <div id="drawPreview" aria-hidden="true" hidden></div>
   </div>
+  <div id="marquee" aria-hidden="true" hidden></div>
   <section id="empty" aria-label="Empty board">
     <div id="emptyBadge" aria-hidden="true"></div>
     <h1 class="empty-title">PureRef Advanced</h1>
-    <p class="empty-sub">Drop or paste reference images, or press <kbd>N</kbd> to place a note.</p>
+    <p class="empty-sub">Drop or paste reference images, press <kbd>N</kbd> for a note, or <kbd>B</kbd> to draw a panel.</p>
     <div class="empty-actions">
       <button id="emptyNote" class="empty-btn primary" type="button">New note <kbd>N</kbd></button>
       <button id="emptyImg" class="empty-btn" type="button">Add images <kbd>I</kbd></button>
+      <button id="emptyPanel" class="empty-btn" type="button">Draw panel <kbd>B</kbd></button>
     </div>
   </section>
 </main>

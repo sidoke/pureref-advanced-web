@@ -1,11 +1,12 @@
 // Network first, cached copy when offline.
-const CACHE = 'pra-v4';
+const CACHE = 'pra-v8';
 const PRECACHE = [
   './',
   'index.html',
   'style.css',
   'app.js',
   'store.js',
+  'firebase-config.js',
   'tracker.js',
   'assets/bg-cinema.jpg',
   'assets/bg-playlist.jpg',
